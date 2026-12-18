@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How I built Boston log</title>
+<meta name="description" content="How I built my Boston Marathon training app with Claude, including every prompt I used.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1f5c;--panel:#162d7a;--ink:#fff;--muted:#b9c4ea;--line:#3b4f9c;--gold:#ffc82e;--soft:#22398a;--sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sans)}
+main{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+h1,h2{font-weight:900;font-stretch:80%;text-transform:uppercase;margin:0;text-wrap:balance;line-height:1}
+h1{font-size:clamp(44px,11vw,84px)}h2{font-size:28px;margin:44px 0 14px}h3{font-size:17px;font-weight:800;margin:0 0 6px}
+.eyebrow{font:600 12px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+.lead{font-size:18px;margin:16px 0 20px;max-width:60ch}
+a{color:var(--gold)}.btn{display:inline-block;background:var(--gold);color:var(--bg);font-weight:900;text-transform:uppercase;letter-spacing:.05em;text-decoration:none;padding:14px 20px;border-radius:8px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.box{background:var(--panel);border-radius:8px;padding:16px}.box p{margin:0;font-size:15px;color:var(--ink)}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line)}.step b.n{font-weight:900;font-size:30px;line-height:1;color:var(--gold);font-stretch:80%}.step p{margin:0;font-size:15.5px}
+ul{margin:0;padding:0;list-style:none}li{padding:10px 0 10px 22px;border-top:1px solid var(--line);position:relative;font-size:15.5px}li::before{content:"";position:absolute;left:0;top:18px;width:10px;height:3px;background:var(--gold)}
+.note{color:var(--muted);font-size:14px;margin:0 0 12px}
+pre{background:var(--panel);border-radius:8px;padding:16px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e6ebff}
+.p{background:var(--panel);border-radius:8px;padding:16px;margin-top:10px}.p .k{font:600 11.5px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}.p p{margin:0;font-size:15.5px}
+</style></head><body><main>
+<p class="eyebrow">Boston 2027</p><h1>How I built Boston log</h1>
+<p class="lead">I&#x27;m training for the 2027 Boston Marathon and want to break 3 hours. My last training plan was a day-by-day schedule and I didn&#x27;t follow it. So I asked Claude to build me something I would actually use: weekly goals instead of daily orders, one place to log, and research on women distance runners that I can act on.</p><a class="btn" href="index.html">Open the app</a>
+<h2>What it is</h2><div class="grid"><div class="box"><h3>Log</h3><p>Log a workout in a few taps: what, how hard, minutes, anything hurt, a note.</p></div><div class="box"><h3>Plan</h3><p>This week&#x27;s must-haves and nice-to-haves, progress, swap rules for when life happens, all 18 weeks.</p></div><div class="box"><h3>Tips</h3><p>Research on women athletes. Each card has two views, a call, one thing to do, and sources.</p></div><div class="box"><h3>Race</h3><p>Pacing by section, fuel, weather, the final week and race morning.</p></div></div>
+<h2>How I built it</h2><div class="step"><b class="n">1</b><div><h3>One big brief</h3><p>I wrote one long prompt with my goal, my life, what failed last time, what to research and what to build. I told it to make its own calls and ask at most 3 questions.</p></div></div><div class="step"><b class="n">2</b><div><h3>Research first</h3><p>Claude searched current studies, cited them, and gave me honest odds on sub-3 before building anything. It also checked my calendar for travel and race dates.</p></div></div><div class="step"><b class="n">3</b><div><h3>A first version, then reactions</h3><p>The first tracker was fine but not something I wanted to open. Every prompt after that was a quick reaction: what I liked, what felt like excess, what was missing.</p></div></div><div class="step"><b class="n">4</b><div><h3>Three options, pick one</h3><p>I asked for 3 designs side by side. Picking a favorite was much faster than describing what I wanted.</p></div></div><div class="step"><b class="n">5</b><div><h3>Second pass</h3><p>I asked it to go through everything again. It tested the app at phone and desktop size and fixed what it found.</p></div></div><div class="step"><b class="n">6</b><div><h3>A weekly check-in</h3><p>A scheduled task reads my log every Sunday, shows planned vs done, and adjusts next week&#x27;s card.</p></div></div>
+<h2>What I learned</h2><ul><li>Say what failed last time. &quot;No daily prescriptions&quot; shaped the whole thing.</li><li>Ask for 3 options. Reacting is easier than describing.</li><li>Ask &quot;is this needed?&quot; It cut a sleep field I never would have filled in.</li><li>Ask it to push back. I got honest odds instead of a pep talk.</li><li>Ask for sources and two views. Sport science is mostly built on men, so I wanted to see where the evidence is thin.</li></ul>
+<h2>The prompts I used</h2><p class="note">Typos fixed. Health details removed.</p>
+<div class="p" style="margin:0 0 10px;background:none;padding:0"><p class="k">1. The brief</p></div><pre>You are my marathon coach and training-systems designer. Goal: get me under 3:00 at the Boston Marathon on Monday April 19, 2027, without getting injured. That&#x27;s 6:52/mile (4:16/km) average. Today is mid-December 2026, about 18 weeks out.
+
+Do this in one pass. Make reasonable calls yourself and list your assumptions at the end. Ask me at most 3 questions, and only if the answer would materially change the plan.
+
+== WHO I AM ==
+- Former D1 miler at UVA. About 5-6 years since I trained competitively, and I was never my own coach.
+- Recent racing: a marathon on July 26, 2026; the Cambridge Half (Nov 2026); El Cruce trail stage race (Dec 2026), where I was 3rd in women under 30, 11th woman overall and first US woman. Cardio felt great. I was weak on technical downhills.
+- Health constraints (non-negotiable inputs):
+  - [Two health details removed for this public copy: an old injury that flares when hard sessions stack up, and a reason to keep run mileage moderate.]
+- Equipment: triathlon bike plus an indoor stationary setup. I love weightlifting and want to keep it. I take Barry&#x27;s classes. I can swim but would rather not. I like carbon-plated shoes (ASICS/adidas). Hoka gives me blisters.
+- Life: Stanford GSB MBA student, living in Palo Alto. It&#x27;s flat, and trails and hills mean a drive. Sleep is often short, nights out happen, and some weekends I&#x27;m traveling. If it&#x27;s raining I won&#x27;t run. If I&#x27;m behind on work I&#x27;ll bike while working.
+- Also on the calendar: a full Ironman, probably Sacramento in Oct 2027. Boston comes first. Bike work can double-count.
+- My husband coaches me informally, on the condition that it stays fun.
+- I&#x27;m a visual learner. I listen more than I read, often at 3x speed on runs.
+
+== WHAT FAILED LAST TIME ==
+For El Cruce I had a day-by-day plan and didn&#x27;t follow it. My life is too unpredictable. Logistics help worked great, but the training plan didn&#x27;t. So:
+- NO daily prescriptions. Give me weekly goals: must-haves, nice-to-haves and the purpose of the week. I choose the days.
+- No live back-and-forth coaching. I tell you what I did, and you adjust next week.
+
+== PULL BEFORE YOU BUILD ==
+Use whatever is connected. Skip anything that isn&#x27;t and tell me what you skipped.
+1. My race results: the July 2026 marathon, the Cambridge Half and El Cruce (email confirmations, results sites, texts).
+2. A January trail race near Portola Valley/Woodside that my husband and I talked about. It&#x27;s in my texts. A likely candidate is the Crystal Springs Trail Run, Jan 17, 2027 (Huddart Park). Confirm it and recommend a distance.
+3. My Google Calendar for the next 18 weeks: travel weekends, exams, heavy weeks.
+4. Strava/Garmin/Apple Health if connected: the last 12 weeks of volume and paces.
+
+== DO THE RESEARCH (current evidence, not 2019 advice) ==
+Cite sources. Plain words, and define any jargon in a few words.
+- Feasibility check first: based on my recent times, is sub-3 realistic in 18 weeks? Give your honest odds, the fitness markers that would tell us I&#x27;m on track (e.g. half marathon equivalent, workout paces) and a fallback goal. Don&#x27;t sugarcoat.
+- Low-to-moderate mileage plans for experienced runners: how much aerobic work cycling can replace, and which runs can&#x27;t be replaced.
+- Female athletes: bone health, low energy availability/RED-S risk, cycle phase (only where the evidence is real; say when it&#x27;s thin), and strength training that protects bones and joints.
+- My old injury: which training loads flare it and how to sequence lifting, bike and long runs around it.
+- Sleep and recovery: on short-sleep days, should I train, go easier or skip? Give a simple decision rule.
+- Fueling: daily fueling for training and grams of carbs per hour in the race, plus gut training.
+- Habit psychology: what makes a busy person actually stick to a flexible plan.
+
+== BUILD THESE ==
+1. SEASON PLAN (one page, the source of truth)
+   - Phases from now to race day, with week-by-week:
+     - focus
+     - run mileage range
+     - bike/cross-training hours
+     - the one key session
+     - strength focus
+     - must-haves vs nice-to-haves
+   - Mark travel weeks, the January trail race, a tune-up race if you recommend one, and the taper.
+   - Pace/effort zones in a simple table (easy, steady, marathon pace, threshold, hard).
+2. WEEK 1 CARD
+   - The format I&#x27;ll get every Monday: the purpose of the week in one line, must-haves, nice-to-haves and swap rules.
+   - Swap rules cover rain, bad sleep, injury flare, travel, and &quot;behind on work&quot;: what to swap for what.
+3. DAILY LOG PROTOCOL
+   - How I text or voice-note what I did in under 30 seconds (a template like: what, how long, effort 1-10, pain 0-10, sleep, notes).
+   - You confirm in one line and store it. No coaching replies unless pain is 5+ or something looks risky.
+4. SUNDAY REVIEW
+   - Read the week&#x27;s log, show planned vs done, flag patterns (pain, sleep, missed key sessions) and post next week&#x27;s card.
+   - If you can create a scheduled weekly task for this, set it up.
+5. THE LOG
+   - A running training journal that builds over the season: research → plan → what I did → results.
+   - It should be satisfying to look back on, like a finished journal and a case study I can reuse.
+   - Propose 3 meaningfully different ways to host the plan and log, and recommend one.
+   - My husband&#x27;s view: one place I already use, fed by texts and voice notes, not another web app. Then build the recommended one.
+6. RACE-DAY PLAYBOOK FOR BOSTON
+   - Pacing by section: the downhill first half, the Newton hills, Heartbreak and the last 5 miles.
+   - Fueling and hydration timing, and the plan for warm or cold weather.
+   - The final week, and the race-morning schedule.
+7. JANUARY TRAIL RACE
+   - The distance and effort you recommend and why, and how to run it without hurting the Boston build.
+   - Include basic technical-downhill tips.
+
+== HOW TO WRITE IT ==
+- Lead with the answer. Short headers, bullets, tables. No walls of text.
+- Plain words. Define jargon in a few everyday words.
+- Visual where it helps: a season timeline, a weekly load chart.
+- Give me a version I can listen to: a 5-minute spoken-style summary of the plan and the &quot;why.&quot;
+- Design: neutral palette with one accent color, serif headlines, warm-gray panels, small sans body text. Modern, not document-like.
+- Push back honestly. If something I want (keeping heavy lifting, low mileage, sub-3) works against something else, say so with the evidence and give me the trade-off.
+
+== END WITH ==
+- Feasibility verdict and fallback goal
+- Assumptions you made
+- What you couldn&#x27;t find or access
+- Up to 3 questions, only if they change the plan</pre>
+<div class="p"><p class="k">2. One place to log</p><p>Where do I send Claude a message? I want to make it really easy to just add in, or have a tracker, not random messages around. Pain could be any injury, not just one. Do slow, medium, fast with pace-ish or time. I have nowhere to log at the moment. I want the log more aesthetic, where I can look at it and feel satisfied. Also traveling and away from home till Jan 1, so it&#x27;s going to have to be pretty flexible.</p></div><div class="p"><p class="k">3. Boston colors and women&#x27;s sport research</p><p>Would be fun if it was in Boston Marathon colors. Ensure research is done on women&#x27;s sport that feeds into that, and cite those sources. I have a Peloton plus a tri bike (once back in SF in Jan), and Solidcore is another option. Don&#x27;t like &quot;walk, swim, other&quot; being one, I don&#x27;t walk. Maybe add core / anti-injury exercises, e.g. clams. Then have research / insights with coaching tips based on deep research on women&#x27;s sport and health. I want actionable insights and different POVs (heavy lifting vs less back to back with other things, fueling, something else).</p></div><div class="p"><p class="k">4. Three designs and a voice option</p><p>Show me 3 different designs, I want better, then I can decide on my favorite. How it felt should probably be easy, medium, hard? I also want a voice option if I want to log the session verbally or just brain dump instead of clicking. Finalize this, probably best as an artifact and not a journal so everything is organized visually?</p></div><div class="p"><p class="k">5. Cut the excess</p><p>Not obsessed with any of them. Should be really intuitive and aesthetic and not excess (e.g., why sleep?), or is that needed?</p></div><div class="p"><p class="k">6. Pick a direction</p><p>Like A the best, and likely don&#x27;t need rest, assume rest if not logged. Sub header of the week should be a TLDR on the focus for the week, e.g., recover from El Cruce + stay active on vacation, with xyz sessions.</p></div><div class="p"><p class="k">7. Tabs, then a second pass</p><p>Finalize it all in the design of A. Could be different tabs? Log a workout, workout plan + progress, research insights &amp; tips, something else? Finalize, then go through again to ensure best possible tool.</p></div><div class="p"><p class="k">8. Small nits and newer research</p><p>Small nit: I don&#x27;t like these pill styles. LOVE the tips. Ensure you&#x27;re including all the most recent learnings on how to train as female distance athletes.</p></div><div class="p"><p class="k">9. Share it</p><p>Then post on GitHub + ensure it views well on mobile and desktop, and include a description of how I built it, including the prompts I used.</p></div>
+<h2>Notes</h2><ul><li>This public copy saves your entries on your own device. My real log stays private.</li><li>I took my health details out of the prompts before sharing.</li><li>This is my plan, built around my life. It is not medical or coaching advice for anyone else.</li><li>Built with Claude, December 2026.</li></ul>
+</main></body></html>
