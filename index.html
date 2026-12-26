@@ -26,10 +26,15 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
 #parse{display:none}.demo{margin:34px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}.demo a{color:var(--gold)}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Boston log"><meta name="theme-color" content="#0b1f5c"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
-<style>html{background:#0b1f5c}@media (display-mode:standalone){body{padding-top:env(safe-area-inset-top,0px)}}</style>
+<style>html{background:#0b1f5c}
+/* Home Screen app: scroll inside a box that starts below the clock, so nothing can slide under it. */
+html.app,html.app body{height:100%;overflow:hidden}
+html.app main{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>
+<script>if(navigator.standalone||matchMedia("(display-mode:standalone)").matches)document.documentElement.classList.add("app")</script>
 </head>
 <body>
-<main>
+<main id="scr">
+<header class="cap"><span>Boston 2027</span><span id="days"></span></header>
 <div class="tab" id="t-log">
 <style>
 .top{padding-top:0}.hero{position:relative;margin:0 -16px;height:214px;overflow:hidden;background:linear-gradient(180deg,#0a1a52 0%,#12308f 62%,#1b46c2 100%)}.hero svg{position:absolute;inset:0;width:100%;height:100%;display:block}.hero .h1{fill:#1d49c9;opacity:.55;animation:drift 38s ease-in-out infinite alternate}.hero .h2{fill:#2a5be0;opacity:.35;animation:drift 52s ease-in-out infinite alternate-reverse}.hero .ghost{fill:none;stroke:#fff;stroke-opacity:.38;stroke-width:2.5;stroke-linecap:round}.hero .gold{fill:none;stroke:#ffc82e;stroke-width:4;stroke-linecap:round;stroke-dasharray:0 1000;transition:stroke-dasharray 1.8s cubic-bezier(.2,.7,.2,1)}.hero .dot{fill:#ffc82e;stroke:#0b1f5c;stroke-width:2}.hero .ring{fill:none;stroke:#ffc82e;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ping 2.2s ease-out infinite}.hero .runner{transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}.hero .star{fill:#fff;animation:tw 3.4s ease-in-out infinite}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}@keyframes tw{0%,100%{opacity:.15}50%{opacity:.8}}.bib{position:relative;margin-top:-64px;padding:18px 18px 18px;gap:10px;box-shadow:0 10px 30px rgba(4,12,48,.45)}.bib h1{margin:0}.bib .tl b{font-weight:800}.cap{display:flex;justify-content:space-between;white-space:nowrap;padding:16px 0 0;position:relative;z-index:1;font:700 12px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#cfd9ff}.cap span:last-child{color:var(--gold)}.hero{margin-top:-31px!important}.tldr{margin:14px 0 0;font:600 16px/1.4 var(--sans);color:var(--gold)}#pTldr{color:var(--gold);font-weight:600}#pTldr::before{content:"TLDR: "}
@@ -42,7 +47,6 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
 .keyline .lab{color:var(--gold);display:block}.why{border-left:4px solid var(--gold);padding-left:10px;margin:14px 0 0;font-size:14px}.why .lab{color:var(--gold);display:block}
 </style>
 <section class="top">
-<div class="cap"><span>Boston 2027</span><span id="days"></span></div>
 <div class="hero" id="hero">
 <svg viewBox="0 0 390 214" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Your season drawn on the shape of the Boston course, with a gold dot where you are">
 <circle class="star" cx="118" cy="52" r="1"/><circle class="star" cx="203" cy="66" r="1.4" style="animation-delay:.5s"/><circle class="star" cx="287" cy="50" r="1.1" style="animation-delay:1.9s"/><circle class="star" cx="350" cy="78" r="1.2" style="animation-delay:2.6s"/>
@@ -241,9 +245,9 @@ tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}td.em{color:var(--
 </style>
 <div class="tab" id="t-tips" hidden>
 <section class="pg" id="insights">
-<p class="eyebrow">Coaching notes</p>
-<h2>What research on women athletes says</h2>
-<p class="note" style="margin-bottom:14px">Each card gives two views, my call for you, and one thing to do. Only about a third of people in sport science studies are women, so treat every rule as a starting point and let your own log settle it. Last updated Dec 22, 2026: 15 cards, with studies up to 2026.</p>
+<h2>Coaching notes</h2>
+<p class="lead">What research on women athletes says</p>
+<p class="note" style="margin:12px 0 20px">Each card gives two views, my call for you, and one thing to do. Only about a third of people in sport science studies are women, so treat every rule as a starting point and let your own log settle it. Last updated Dec 22, 2026: 15 cards, with studies up to 2026.</p>
 <div class="ins">
 <div class="in"><h3>House rules</h3>
 <p><span class="lab">One big thing a day</span> Long run, heavy legs, and a hard or long ride stay 24 hours apart. No heavy legs for 48 hours after a long run.</p>
@@ -443,7 +447,11 @@ input,textarea,select{border-radius:8px!important;font-size:16px!important}
 .field.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.field.row label{min-width:0;display:block}
 .field.row input{width:100%;min-width:0;max-width:100%;height:50px;box-sizing:border-box;margin:0}
 input[type=date]{-webkit-appearance:none;appearance:none;text-align:left;display:block}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
-#t-race .pg>h2:first-child{font-size:38px;white-space:nowrap}
+/* One header for all four tabs */
+.cap{position:sticky;top:0;z-index:4;margin:0 -16px;padding:14px 16px;background:var(--bg)}
+.hero{background:linear-gradient(180deg,var(--bg) 14%,#12308f 62%,#1b46c2 100%)}
+.pg{padding-top:20px}.pg>h2:first-child{font-size:38px;line-height:1;white-space:nowrap;margin:0}
+.pg>.lead{margin:12px 0 0;color:var(--gold);font:600 16px/1.4 var(--sans)}
 </style>
 <p class="demo">My Boston training log. <a href="how.html">How I built this</a></p>
 </main>
@@ -642,7 +650,8 @@ var TABS=["log","plan","tips","race"];
 function showTab(){var h=(location.hash||"").replace("#","");if(TABS.indexOf(h)<0)h="log";
   TABS.forEach(function(k){$("t-"+k).hidden=k!==h});
   document.querySelectorAll("nav.tabs a").forEach(function(a){if(a.dataset.t===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
-  window.scrollTo(0,0)}
+  $("scr").scrollTop=0;window.scrollTo(0,0)}
+document.querySelectorAll("nav.tabs a").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();history.replaceState(null,"","#"+a.dataset.t);showTab()})});
 window.addEventListener("hashchange",showTab);showTab();
 (function(){var g=document.getElementById("hGold"),gh=document.getElementById("hGhost"),r=document.getElementById("hRun"),m=document.getElementById("hMile");if(!g||!gh)return;
 var a=new Date(2027,0,4),b=new Date(2027,3,19),n=new Date();var f=Math.max(0,Math.min(1,(n-a)/(b-a)));var L=gh.getTotalLength();
