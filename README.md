@@ -11,7 +11,7 @@ I'm training for the 2027 Boston Marathon and want to break 3 hours. My last tra
 | Tab | What it does |
 |---|---|
 | **Log** | Log a workout in a few taps: what, how hard, minutes, anything hurt, a note. |
-| **Plan** | This week's must-haves and nice-to-haves, progress, swap rules for when life happens, all 18 weeks. |
+| **Plan** | This week's must-haves and nice-to-haves, progress, swap rules for when life happens, all 15 weeks. |
 | **Tips** | Research on women athletes. Each card has two views, a call, one thing to do, and sources. |
 | **Race** | Pacing by section, fuel, weather, the final week and race morning. |
 
