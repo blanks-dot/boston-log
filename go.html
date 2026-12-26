@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boston log</title>
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<style>
+body{margin:0;background:#0b1f5c;color:#fff;font:400 17px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:420px;margin:0 auto;padding:48px 24px}
+img{width:96px;height:96px;border-radius:22px;display:block}
+h1{font-size:30px;line-height:1.1;margin:24px 0 12px}
+ol{padding-left:22px;margin:0 0 28px}li{margin:0 0 10px}
+button{width:100%;border:0;border-radius:8px;background:#ffc82e;color:#0b1f5c;font:800 17px/1 system-ui,sans-serif;padding:18px;min-height:56px}
+p{color:#b9c4ea;font-size:14px;margin:16px 0 0}
+</style></head><body><main id="m" hidden>
+<img src="apple-touch-icon.png" alt="">
+<h1>Pin this page</h1>
+<ol><li>Open your browser's Share menu.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Come back here and tap Done.</li></ol>
+<button id="d" type="button">Done</button>
+<p id="n">After that, the Home Screen icon opens your log directly.</p>
+</main>
+<script>
+(function(){var id=(location.hash||"").slice(1).replace(/[^A-Za-z0-9_-]/g,""),ok=false;
+try{ok=localStorage.getItem("bl-pinned")==="1"}catch(e){}
+var m=document.getElementById("m");
+if(!id){m.hidden=false;document.getElementById("n").textContent="This link is missing its last part. Open the full link from your chat.";document.getElementById("d").hidden=true;return}
+var to="https://claude.ai/artifact/"+id;
+if(ok){location.replace(to);return}
+m.hidden=false;
+document.getElementById("d").addEventListener("click",function(){try{localStorage.setItem("bl-pinned","1")}catch(e){}location.href=to});
+})();
+</script></body></html>
