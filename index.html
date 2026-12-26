@@ -158,7 +158,7 @@ textarea{min-height:64px;resize:vertical}
 <h2>Logged</h2>
 <div id="list"><p class="empty" id="empty">Loading your log.</p></div>
 
-<p class="note" style="margin-top:18px">Where this lives: everything you log here is saved on this device only.</p>
+<p class="note" style="margin-top:18px">Where this lives: entries save online, so they show on every device and feed the Sunday review. Anyone can view this log, and only someone with the log key can change it.</p>
 </section>
 </div>
 
@@ -440,9 +440,12 @@ section h3.sub{margin:28px 0 10px}
 .ins{display:grid;gap:12px}.in{padding:18px;border-radius:8px;margin:0}.in p{margin:0 0 10px}.in p:last-child{margin-bottom:0}
 .rev{padding:18px;border-radius:8px}
 input,textarea,select{border-radius:8px!important}
+.field.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.field.row label{min-width:0;display:block}
+.field.row input{width:100%;min-width:0;max-width:100%;height:50px;box-sizing:border-box;margin:0}
+input[type=date]{-webkit-appearance:none;appearance:none;text-align:left;display:block}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 #t-race .pg>h2:first-child{font-size:38px;white-space:nowrap}
 </style>
-<p class="demo">My Boston training log. New entries save on this device only. <a href="how.html">How I built this</a></p>
+<p class="demo">My Boston training log. <a href="how.html">How I built this</a></p>
 </main>
 
 <style>
@@ -456,17 +459,27 @@ nav.tabs a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 <a href="#log" data-t="log">Log</a><a href="#plan" data-t="plan">Plan</a><a href="#tips" data-t="tips">Tips</a><a href="#race" data-t="race">Race</a>
 </nav>
 <script>
-(function(){var K="boston-log-demo",mem={};
-function load(){try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return mem}}
-var SEED={"sessions/c-20261223-bike": {"by": "claude", "createdAt": "2026-12-26T16:45:00Z", "date": "2026-12-23", "feel": "easy", "id": "c-20261223-bike", "minutes": 90, "note": "20 miles, about 90 minutes.", "pace": "", "pain": 0, "painNote": "", "painWhere": "", "sleep": null, "type": "bike"}, "sessions/c-20261224-bike": {"by": "claude", "createdAt": "2026-12-26T16:45:01Z", "date": "2026-12-24", "feel": "easy", "id": "c-20261224-bike", "minutes": 90, "note": "20 miles, about 90 minutes.", "pace": "", "pain": 0, "painNote": "", "painWhere": "", "sleep": null, "type": "bike"}, "sessions/c-20261225-run": {"by": "claude", "createdAt": "2026-12-26T16:45:02Z", "date": "2026-12-25", "feel": "easy", "id": "c-20261225-run", "minutes": 74, "note": "8.5 miles. Time is my estimate (about 74 min).", "pace": "", "pain": 0, "painNote": "", "painWhere": "", "sleep": null, "type": "run"}};
-(function(){try{var done=JSON.parse(localStorage.getItem(K+"-seeded")||"[]"),o=JSON.parse(localStorage.getItem(K)||"{}"),ch=false;Object.keys(SEED).forEach(function(k){if(done.indexOf(k)<0){if(!o[k]){o[k]=SEED[k]}done.push(k);ch=true}});if(ch){localStorage.setItem(K,JSON.stringify(o));localStorage.setItem(K+"-seeded",JSON.stringify(done))}}catch(e){mem=SEED}})();
-function save(o){mem=o;try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
-var cbs=[];function fire(){var o=load();var docs=Object.keys(o).map(function(k){return{id:o[k].id,data:function(){return o[k]}}});cbs.forEach(function(f){f({docs:docs})})}
+/* Storage for the public app: reads are open, writes go through a log key the owner chose. */
+(function(){var U="https://reysiwtckduznlezwcwf.supabase.co",P="sb_publishable_KJXsUyuV-K4HjEuwj5S0Ww_txNUuWaE",CK="boston-log-cache",PK="boston-log-key";
+var H={apikey:P,Authorization:"Bearer "+P,"Content-Type":"application/json"};
+var store={sessions:{},reviews:{},cards:{}},cbs={sessions:[],reviews:[],cards:[]};
+try{var c=JSON.parse(localStorage.getItem(CK)||"null");if(c)store=c}catch(e){}
+function keep(){try{localStorage.setItem(CK,JSON.stringify(store))}catch(e){}}
+function fire(c){var o=store[c]||{};var docs=Object.keys(o).map(function(k){return{id:k,data:function(){return o[k]}}});(cbs[c]||[]).forEach(function(f){f({docs:docs})})}
+function pull(c){return fetch(U+"/rest/v1/"+c+"?select=id,data",{headers:H}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(rows){var o={};rows.forEach(function(r){o[r.id]=r.data});store[c]=o;keep();fire(c)}).catch(function(){})}
+function rpc(fn,body){return fetch(U+"/rest/v1/rpc/"+fn,{method:"POST",headers:H,body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error("offline");return r.json()})}
+function getKey(){var k="";try{k=localStorage.getItem(PK)||""}catch(e){}if(k)return Promise.resolve(k);
+ return rpc("key_set",{}).then(function(isSet){var k=window.prompt(isSet?"Enter your log key to save from this device.":"Choose a log key (6 or more characters). You will enter it once on each device you log from.")||"";k=k.trim();if(k.length<6)throw new Error("A log key of 6 or more characters is needed to save.");try{localStorage.setItem(PK,k)}catch(e){}return k})}
+function write(fn,args,apply){return getKey().then(function(k){args.k=k;return rpc(fn,args)}).then(function(ok){if(ok!==true){try{localStorage.removeItem(PK)}catch(e){}throw new Error("That log key did not match. Try saving again.")}apply();keep();fire("sessions")})}
 window.claude={use:function(n){return Promise.resolve(n!=="db"?null:{
- doc:function(p){return{set:function(d){var o=load();o[p]=d;save(o);fire();return Promise.resolve()},"delete":function(){var o=load();delete o[p];save(o);fire();return Promise.resolve()}}},
- collection:function(c){return{onSnapshot:function(ok){if(c==="sessions"){cbs.push(ok);fire()}else ok({docs:[]});return function(){}}}}})}};
+ doc:function(p){var id=p.split("/")[1],col=p.split("/")[0];return{
+  set:function(d){if(col!=="sessions")return Promise.reject(new Error("read only"));return write("save_session",{doc:d},function(){store.sessions[id]=d})},
+  "delete":function(){if(col!=="sessions")return Promise.reject(new Error("read only"));return write("delete_session",{sid:id},function(){delete store.sessions[id]})}}},
+ collection:function(c){return{onSnapshot:function(ok){if(!cbs[c])cbs[c]=[];cbs[c].push(ok);fire(c);pull(c);return function(){}}}}})}};
+document.addEventListener("visibilitychange",function(){if(!document.hidden){pull("sessions");pull("reviews");pull("cards")}});
 })();
 </script>
+
 <script>
 (function(){
 "use strict";
@@ -574,7 +587,7 @@ function weekProg(){var w=WEEKS[curWeek],a=ymd(MON0),e=new Date(MON0);e.setDate(
   $("wpPct").textContent=pct+"%";$("wpMet").style.width=(met/sc*100)+"%";$("wpExtra").style.width=(extra/sc*100)+"%";$("wpMark").style.left=(T/sc*100)+"%";
   $("wpMet").style.borderRadius=extra?"7px 0 0 7px":"7px";$("wpExtra").style.borderRadius=met?"0 7px 7px 0":"7px";
   var left=[];if(r<w.tRuns)left.push((w.tRuns-r)+(w.tRuns-r===1?" run":" runs"));if(l<w.tLift)left.push((w.tLift-l)+(w.tLift-l===1?" lift":" lifts"));if(c<w.tCore)left.push((w.tCore-c)+" core");
-  var t=met>=T?(extra?"Plan done, plus "+extra+" extra ,  popping off":"Plan done ,  anything more counts as extra"):(met+" of "+T+" sessions done"+(extra?", plus "+extra+" extra":"")+" ,  left: "+left.join(", "));
+  var t=met>=T?(extra?"Plan done, plus "+extra+" extra, popping off":"Plan done, anything more counts as extra"):(met+" of "+T+" sessions done"+(extra?", plus "+extra+" extra":"")+", left: "+left.join(", "));
   $("wpLine").textContent=t;$("wpT").setAttribute("aria-label",pct+"% of this week's plan. "+t)}
 function feelWord(x){return x.feel?x.feel.charAt(0).toUpperCase()+x.feel.slice(1):""}
 function render(){
@@ -645,7 +658,7 @@ function meter(idB,idF,done,target){$(idB).textContent=target>0?done+" of "+targ
 function renderPlan(){var w=WEEKS[curWeek],c=cards["week-"+String(curWeek).padStart(2,"0")]||{};
   $("pTitle").textContent=w.n?"Week "+w.n+" of 15":"Week 0";$("pTldr").textContent=c.purpose||w.tldr;$("pWhy").textContent=w.why;
   fillList("pMust",Array.isArray(c.must)&&c.must.length?c.must:w.must);fillList("pNice",Array.isArray(c.nice)&&c.nice.length?c.nice:w.nice);
-  $("pFlag").textContent=w.dates+", about "+Math.round((w.run[0]+w.run[1])/2)+" mi of running"+(w.flag?" ,  on your calendar: "+w.flag:"");
+  $("pFlag").textContent=w.dates+", about "+Math.round((w.run[0]+w.run[1])/2)+" mi of running"+(w.flag?", on your calendar: "+w.flag:"");
   var mon=new Date(MON0);var a=ymd(mon),e2=new Date(mon);e2.setDate(mon.getDate()+6);var b=ymd(e2);
   var r=0,l=0,co=0,bm=0,cl=0;entries.forEach(function(x){if(x.date<a||x.date>b)return;if(x.type==="run")r++;else if(x.type==="strength")l++;else if(x.type==="prehab")co++;else if(x.type==="bike")bm+=(+x.minutes||0);else if(x.type==="solidcore"||x.type==="barrys"||x.type==="class")cl++});
   meter("mRuns","fRuns",r,w.tRuns);meter("mLift","fLift",l,w.tLift);meter("mCore","fCore",co,w.tCore);
