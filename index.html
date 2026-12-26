@@ -27,14 +27,17 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Boston log"><meta name="theme-color" content="#0b1f5c"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
 <style>html{background:#0b1f5c}
-/* Home Screen app: scroll inside a box that starts below the clock, so nothing can slide under it. */
-html.app,html.app body{height:100%;overflow:hidden}
-html.app main{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>
+/* Home Screen app. The top line and tab bar are pinned, and only the middle scrolls.
+   The page itself is kept taller than the screen: iPhones otherwise stop short and leave a blank strip at the bottom. */
+html.app body{min-height:calc(100vh + 120px)}
+html.app .cap{position:fixed;left:0;right:0;top:0;padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
+html.app main{position:fixed;top:calc(env(safe-area-inset-top,0px) + 38px);left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html.app nav.tabs{padding-bottom:max(6px,calc(env(safe-area-inset-bottom,0px) - 14px))}</style>
 <script>if(navigator.standalone||matchMedia("(display-mode:standalone)").matches)document.documentElement.classList.add("app")</script>
 </head>
 <body>
-<main id="scr">
 <header class="cap"><span>Boston 2027</span><span id="days"></span></header>
+<main id="scr">
 <div class="tab" id="t-log">
 <style>
 .top{padding-top:0}.hero{position:relative;margin:0 -16px;height:214px;overflow:hidden;background:linear-gradient(180deg,#0a1a52 0%,#12308f 62%,#1b46c2 100%)}.hero svg{position:absolute;inset:0;width:100%;height:100%;display:block}.hero .h1{fill:#1d49c9;opacity:.55;animation:drift 38s ease-in-out infinite alternate}.hero .h2{fill:#2a5be0;opacity:.35;animation:drift 52s ease-in-out infinite alternate-reverse}.hero .ghost{fill:none;stroke:#fff;stroke-opacity:.38;stroke-width:2.5;stroke-linecap:round}.hero .gold{fill:none;stroke:#ffc82e;stroke-width:4;stroke-linecap:round;stroke-dasharray:0 1000;transition:stroke-dasharray 1.8s cubic-bezier(.2,.7,.2,1)}.hero .dot{fill:#ffc82e;stroke:#0b1f5c;stroke-width:2}.hero .ring{fill:none;stroke:#ffc82e;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ping 2.2s ease-out infinite}.hero .runner{transition:transform 1.8s cubic-bezier(.2,.7,.2,1)}.hero .star{fill:#fff;animation:tw 3.4s ease-in-out infinite}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.6);opacity:0}}@keyframes tw{0%,100%{opacity:.15}50%{opacity:.8}}.bib{position:relative;margin-top:-64px;padding:18px 18px 18px;gap:10px;box-shadow:0 10px 30px rgba(4,12,48,.45)}.bib h1{margin:0}.bib .tl b{font-weight:800}.cap{display:flex;justify-content:space-between;white-space:nowrap;padding:16px 0 0;position:relative;z-index:1;font:700 12px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#cfd9ff}.cap span:last-child{color:var(--gold)}.hero{margin-top:-31px!important}.tldr{margin:14px 0 0;font:600 16px/1.4 var(--sans);color:var(--gold)}#pTldr{color:var(--gold);font-weight:600}#pTldr::before{content:"TLDR: "}
@@ -380,7 +383,7 @@ tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}td.em{color:var(--
 
 <div class="tab" id="t-race" hidden>
 <section class="pg"><h2>Boston, April 19</h2>
-<p class="lead">Goal: under 3:00. That is 6:52 a mile. Honest odds today: about 1 in 5.</p>
+<p class="lead">Run 6:52 a mile, odds today about 1 in 5</p>
 <div class="tiles">
 <div class="meter"><span class="lab">Goal</span><b>2:59:59</b><span class="note">6:52 per mile, 4:16 per km</span></div>
 <div class="meter"><span class="lab">Fallback</span><b>3:05</b><span class="note">7:03 per mile, healthy and strong late</span></div>
@@ -440,7 +443,7 @@ h2{margin-bottom:14px}h3{margin-bottom:10px}
 .jw{margin-top:0}.jw+.jw{margin-top:28px}.jw h3{margin-bottom:10px}
 section h3.sub{margin:28px 0 10px}
 .lead{margin-top:12px}
-.list{margin-top:0}.list li{padding:12px 0}.rule{padding:12px 0}
+.list{margin-top:0}.list li{padding:12px 0}.rule{padding:12px 0;grid-template-columns:112px 1fr}.rule b{letter-spacing:.03em}
 .ins{display:grid;gap:12px}.in{padding:18px;border-radius:8px;margin:0}.in p{margin:0 0 10px}.in p:last-child{margin-bottom:0}
 .rev{padding:18px;border-radius:8px}
 input,textarea,select{border-radius:8px!important;font-size:16px!important}
@@ -448,7 +451,7 @@ input,textarea,select{border-radius:8px!important;font-size:16px!important}
 .field.row input{width:100%;min-width:0;max-width:100%;height:50px;box-sizing:border-box;margin:0}
 input[type=date]{-webkit-appearance:none;appearance:none;text-align:left;display:block}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 /* One header for all four tabs */
-.cap{position:sticky;top:0;z-index:4;margin:0 -16px;padding:14px 16px;background:var(--bg)}
+.cap{position:sticky;top:0;z-index:4;max-width:720px;margin:0 auto;padding:14px 16px;background:var(--bg)}
 .hero{background:linear-gradient(180deg,var(--bg) 14%,#12308f 62%,#1b46c2 100%)}
 .pg{padding-top:20px}.pg>h2:first-child{font-size:38px;line-height:1;white-space:nowrap;margin:0}
 .pg>.lead{margin:12px 0 0;color:var(--gold);font:600 16px/1.4 var(--sans)}
@@ -506,7 +509,7 @@ var state={type:"run",cls:"solidcore",feel:"easy",pain:0,where:""},CLS={solidcor
 // header
 (function(){var w=WEEKS[curWeek];
   $("wkTitle").textContent="Week "+w.n;
-  $("wkSub").textContent=w.tldr||w.focus;
+  $("wkSub").textContent=(w.tldr||w.focus).replace(/\.$/,"");
   var dl=Math.round((new Date(2027,3,19)-new Date(today.getFullYear(),today.getMonth(),today.getDate()))/864e5);
   $("days").textContent=dl>0?dl+" days to go":(dl===0?"Race day":"");
   $("wkWhy").textContent=w.why;$("wkPhase").textContent=w.n?w.dates:"Maintenance";})();
@@ -665,7 +668,7 @@ var cards={},reviews=[];
 function fillList(id,arr){var ul=$(id);ul.textContent="";(arr||[]).forEach(function(s){if(s)ul.appendChild(el("li","",String(s)))})}
 function meter(idB,idF,done,target){$(idB).textContent=target>0?done+" of "+target:String(done);if(idF)$(idF).style.width=(target>0?Math.min(100,Math.round(done/target*100)):(done>0?100:0))+"%"}
 function renderPlan(){var w=WEEKS[curWeek],c=cards["week-"+String(curWeek).padStart(2,"0")]||{};
-  $("pTitle").textContent=w.n?"Week "+w.n+" of 15":"Week 0";$("pTldr").textContent=c.purpose||w.tldr;$("pWhy").textContent=w.why;
+  $("pTitle").textContent=w.n?"Week "+w.n+" of 15":"Week 0";$("pTldr").textContent=(c.purpose||w.tldr).replace(/\.$/,"");$("pWhy").textContent=w.why;
   fillList("pMust",Array.isArray(c.must)&&c.must.length?c.must:w.must);fillList("pNice",Array.isArray(c.nice)&&c.nice.length?c.nice:w.nice);
   $("pFlag").textContent=w.dates+", about "+Math.round((w.run[0]+w.run[1])/2)+" mi of running"+(w.flag?", on your calendar: "+w.flag:"");
   var mon=new Date(MON0);var a=ymd(mon),e2=new Date(mon);e2.setDate(mon.getDate()+6);var b=ymd(e2);
